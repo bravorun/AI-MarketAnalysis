@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    clean-disabled: false
+
+equityhut:
+  jwt:
+    cookie-secure: false
+
+logging:
+  level:
+    com.equityhut.backend: DEBUG
+    org.springframework.security: INFO

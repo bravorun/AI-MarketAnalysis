@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: equityhut-backend
+
+  # Spring AI's model autoconfiguration eagerly constructs its provider client/ChatModel beans
+  # during context refresh and throws if required credentials/config are missing — with eager
+  # init that takes the whole app down. Lazy init defers that (and everything else) to first
+  # use, so a missing AWS config only degrades AI Gateway calls (caught in
+  # AiGatewayServiceImpl) instead of blocking startup — see the @Lazy ChatClient injection in
+  # AiGatewayServiceImpl.
+  main:
+    lazy-initialization: true
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/equityhut}
+    username: ${DB_USERNAME:equityhut}
+    password: ${DB_PASSWORD:equityhut}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  ai:
+    retry:
+      # The AI Gateway (com.equityhut.backend.aigateway) owns retry/backoff policy end-to-end
+      # (FR-AI-04) — disable Spring AI's own built-in retry so it isn't applied twice.
+      max-attempts: 1
+    bedrock:
+      aws:
+        region: ${AWS_REGION:us-east-1}
+        access-key: ${AWS_ACCESS_KEY_ID:}
+        secret-key: ${AWS_SECRET_ACCESS_KEY:}
+      converse:
+        chat:
+          options:
+            model: ${BEDROCK_MODEL_ID:anthropic.claude-3-5-sonnet-20241022-v2:0}
+            temperature: 0.3
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+equityhut:
+  jwt:
+    secret: ${JWT_SECRET:CHANGE_ME_LOCAL_DEV_ONLY_32_BYTE_MIN_SECRET_KEY}
+    access-token-ttl-minutes: ${JWT_ACCESS_TTL_MIN:15}
+    refresh-token-ttl-days: ${JWT_REFRESH_TTL_DAYS:30}
+    cookie-secure: ${JWT_COOKIE_SECURE:true}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  demo:
+    enabled: ${DEMO_MODE_ENABLED:true}
+    email: demo@equityhut.app
+  ai-gateway:
+    max-retries: 3
+    initial-backoff-ms: 500
+    ttl:
+      indices-minutes: 10
+      news-minutes: 15
+      recommendations-minutes: 60
+      live-price-minutes: 5
+      stock-analysis-minutes: 30
+      advice-hours: 24
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html

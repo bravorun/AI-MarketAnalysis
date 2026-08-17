@@ -1,0 +1,11 @@
+spring:
+  flyway:
+    clean-disabled: true
+
+server:
+  forward-headers-strategy: native
+
+logging:
+  level:
+    com.equityhut.backend: INFO
+    org.springframework.security: WARN

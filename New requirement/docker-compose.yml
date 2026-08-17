@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: equityhut-postgres
+    environment:
+      POSTGRES_DB: equityhut
+      POSTGRES_USER: equityhut
+      POSTGRES_PASSWORD: equityhut
+    ports:
+      - "5432:5432"
+    volumes:
+      - equityhut-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  equityhut-postgres-data:
